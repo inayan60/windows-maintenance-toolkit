@@ -126,17 +126,17 @@ function Invoke-EndpointMaintenance {
         $plan.Simulation=$false
         $plan.Status='CLEANED'
         foreach ($candidate in $plan.Items) {
-            # Re-enumerate all guards immediately before each deletion. Never recurse or rewrite ACLs.
-            $current = New-MaintenancePlan -Inventory (Get-EndpointInventory $Mode) -Mode $Mode -ExpectedComputer $ExpectedComputer
-            if ($current.Status -ne 'READY') { $plan.Status='PARTIAL'; $plan.Detail='Safety state changed; stopped.'; break }
-            $same = @($current.Items | Where-Object { $_.Path -ceq $candidate.Path -and $_.Modified -eq $candidate.Modified -and $_.Length -eq $candidate.Length })
-            if ($same.Count -ne 1) { $plan.Status='PARTIAL'; $plan.Detail='File changed; stopped.'; break }
             try {
+                # Re-enumerate all guards immediately before each deletion. Never recurse or rewrite ACLs.
+                $current = New-MaintenancePlan -Inventory (Get-EndpointInventory $Mode) -Mode $Mode -ExpectedComputer $ExpectedComputer
+                if ($current.Status -ne 'READY') { $plan.Status='PARTIAL'; $plan.Detail='Safety state changed; stopped.'; break }
+                $same = @($current.Items | Where-Object { $_.Path -ceq $candidate.Path -and $_.Modified -eq $candidate.Modified -and $_.Length -eq $candidate.Length })
+                if ($same.Count -ne 1) { $plan.Status='PARTIAL'; $plan.Detail='File changed; stopped.'; break }
                 Remove-MaintenanceFile -LiteralPath $candidate.Path
                 $plan.RemovedFiles++
                 $plan.RemovedBytes += $candidate.Length
             } catch {
-                $plan.Status='PARTIAL'; $plan.Detail='Deletion failed; reconcile before retrying.'; break
+                $plan.Status='PARTIAL'; $plan.Detail='Revalidation or deletion failed; confirmed removal counts retained; reconcile before retrying.'; break
             }
         }
         return $plan

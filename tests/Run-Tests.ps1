@@ -94,6 +94,28 @@ $blocked=$false
 try { Invoke-EndpointMaintenance -Mode WindowsOld -ExpectedComputer 'endpoint.example.invalid' -Apply -Confirm:$false } catch { $blocked=$true }
 Assert $blocked 'Windows.old Apply cannot recurse or destroy rollback'
 
+# The third inventory read fails: initial plan, first-file check, then second-file check.
+$i=Inventory
+$first=$i.Items[0]
+$second=$first.PSObject.Copy();$second.Path='C:\Windows\Temp\cab_second';$second.Length=512
+$third=$first.PSObject.Copy();$third.Path='C:\Windows\Temp\cab_third';$third.Length=1024
+$i.Items=@($first,$second,$third)
+& $module {
+    param($inventory)
+    $script:Fixture=$inventory
+    $script:RemovalCalls=0
+    $script:InventoryCalls=0
+    function script:Get-EndpointInventory {
+        param($Mode)
+        $script:InventoryCalls++
+        if ($script:InventoryCalls -ge 3) { throw 'Synthetic CIM/filesystem inventory failure.' }
+        $script:Fixture
+    }
+} $i
+$r=Invoke-EndpointMaintenance -Mode Cab -ExpectedComputer 'endpoint.example.invalid' -Apply -Confirm:$false
+Assert ($r.Status -eq 'PARTIAL' -and -not $r.Simulation -and $r.RemovedFiles -eq 1 -and $r.RemovedBytes -eq 256) 'Inventory failure preserves confirmed removal counts'
+Assert ((& $module { $script:InventoryCalls }) -eq 3 -and (& $module { $script:RemovalCalls }) -eq 1) 'Inventory failure stops immediately without retry or further deletion'
+
 $orchestrator=Join-Path $root 'Invoke-Maintenance.ps1'
 $result=@(& $orchestrator -Targets 'endpoint.example.invalid','endpoint.example.invalid' -Mode Cab)
 Assert ($result.Count -eq 1 -and $result[0].Status -eq 'PLANNED_OFFLINE') 'Orchestrator offline default deduplicates exact targets'
