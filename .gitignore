@@ -1,0 +1,14 @@
+reports/
+*.result.xml
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.zip
+*.sqlite*
+*.db*
+evidence/
+backups/

@@ -1,0 +1,24 @@
+name: Offline tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline-tests:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Exercise offline functionality
+        shell: pwsh
+        run: |
+          ./tests/Run-Tests.ps1
+          ./Demo.ps1
+          ./Invoke-Maintenance.ps1 -Targets endpoint.example.invalid -Mode Cab

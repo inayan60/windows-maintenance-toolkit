@@ -1,0 +1,19 @@
+{
+  "ComputerName": "endpoint.example.invalid",
+  "Version": "10.0.26100",
+  "ProductType": 1,
+  "SystemRoot": "C:\\Windows",
+  "PathSafe": true,
+  "OldExists": true,
+  "ReferenceDate": "2026-01-01T00:00:00",
+  "RollbackCode": 0,
+  "RollbackOutput": "Uninstall Window : 30",
+  "Items": [
+    {"Path": "C:\\Windows\\Temp\\cab_demo", "IsDirectory": false, "Reparse": false, "Modified": "2026-01-01T00:00:00", "Length": 256},
+    {"Path": "C:\\Windows\\Temp\\cab_recent", "IsDirectory": false, "Reparse": false, "Modified": "2026-04-01T00:00:00", "Length": 128},
+    {"Path": "C:\\Windows\\Temp\\cab_link", "IsDirectory": false, "Reparse": true, "Modified": "2026-01-01T00:00:00", "Length": 128},
+    {"Path": "C:\\Windows\\Temp\\cab_folder", "IsDirectory": true, "Reparse": false, "Modified": "2026-01-01T00:00:00", "Length": 0},
+    {"Path": "C:\\Windows\\Temp\\other.txt", "IsDirectory": false, "Reparse": false, "Modified": "2026-01-01T00:00:00", "Length": 128},
+    {"Path": "C:\\Other\\cab_outside", "IsDirectory": false, "Reparse": false, "Modified": "2026-01-01T00:00:00", "Length": 128}
+  ]
+}
